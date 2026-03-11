@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+ "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.test.mybatis.ICheckOfferDAO">
+<select id="store_request" resultType="com.test.mybatis.CheckOfferDTO">
+    SELECT
+        SM.STORE_NAME as store_name,
+        SR.TITLE as title,
+        SR.WAGE_AMOUNT as wage_amount,
+        SR.WAGE_TCODE as wage_tcode,
+        WT.WAGE_TNAME as wage_tname,
+        SR.START_AT as start_at,
+        SR.END_AT as end_at,
+        SR.STORE_REQ_ID as store_req_id,
+        SR.CREATED_AT as created_at
+    FROM STORE_SUGGESTION SS
+    JOIN STORE_REQUEST SR ON SS.STORE_REQ_ID = SR.STORE_REQ_ID
+    JOIN USER_STORES_BASIC_INFO USBI ON USBI.STORE_ID = SR.STORE_ID
+    JOIN USER_PROFILE UP ON UP.PROFILE_ID = SS.PROFILE_ID
+    JOIN STORE_MANAGEMENT SM ON SR.STORE_ID = SM.STORE_ID
+    JOIN WAGE_TYPE WT ON SR.WAGE_TCODE = WT.WAGE_TCODE
+    WHERE UP.USER_IDENTIFY_CODE = #{identifyCode}
+</select>
+
+<select id="person_request" resultType="com.test.mybatis.CheckOfferDTO">
+SELECT
+	PS.PERSON_REQ_ID as person_req_id,
+	PR.TITLE as title,
+	PR.WAGE_TCODE as wage_tcode,
+	WT.WAGE_TNAME as wage_tname,
+	PR.WAGE_AMOUNT as wage_amount,
+	PR.START_AT as start_at,
+	PR.END_AT as end_at,
+	PR.CREATED_AT as created_at
+FROM PERSON_SUGGESTION PS
+JOIN PERSON_REQUEST PR ON PS.PERSON_REQ_ID = PR.PERSON_REQ_ID
+JOIN USER_PROFILE UP ON UP.PROFILE_ID = PS.PROFILE_ID
+JOIN WAGE_TYPE WT ON PR.WAGE_TCODE = WT.WAGE_TCODE
+WHERE UP.USER_IDENTIFY_CODE = #{identifyCode}
+</select>
+
+
+
+</mapper>

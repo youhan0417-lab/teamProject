@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+ "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.test.mybatis.IHomepageDAO">
+
+	<!-- 의뢰내역 리스트(시간 순서) -->
+	<select  id="requestList" resultType="com.test.mybatis.RequestListDTO">
+		SELECT  STORE_REQ_ID AS store_req_id,TITLE AS title,WAGE_AMOUNT AS wage_amount,
+        WORK_AT AS work_at,START_AT AS start_at,END_AT AS end_at,CREATED_AT AS created_at,
+        STORE_NAME AS store_name,STORE_PHOTO AS store_photo,
+        FIELD_NAME AS field_name,CHILD_REGION_NAME AS child_region_name,
+        PARENT_REGION_NAME AS parent_region_name,WAGE_TNAME AS wage_tname,STORE_TNAME AS store_tname
+		FROM REQUEST_LISTVIEW
+		WHERE ATT_TNAME IS NULL AND ROWNUM &lt;= 3  
+		ORDER BY CREATED_AT DESC
+	</select> 
+	
+	
+	<!-- 의뢰내역 리스트(추천) -->
+	<!-- <select id="recommendList()">
+	
+	</select> -->
+	
+	<!-- 고정 공지사항 -->
+	<select id="fixedList" resultType="com.test.mybatis.NoticeListDTO">
+		SELECT TITLE AS title, CREATED_AT AS createdAt
+		FROM NOTICE N
+		JOIN FIXED_NOTICE F
+		ON N.NOTICE_ID = F.NOTICE_ID
+	</select>
+	
+	
+	<!-- 검색바(의뢰, 인재) -->
+		<!-- <select id="searchRequestList" parameterType="string" resultType="com.test.mybatis.RequestListDTO">
+			SELECT
+			STORE_REQ_ID,
+			TITLE,
+			WAGE_AMOUNT,
+			WORK_AT,
+			START_AT,
+			END_AT,
+			CREATED_AT,
+			STORE_NAME,
+			STORE_PHOTO,
+			FIELD_NAME,
+			CHILD_REGION_NAME,
+			PARNET_REGION_NAME,
+			WAGE_TNAME,
+			STORE_TNAME,
+			STORE_REVIEW,
+			ATT_TNAME
+			FROM REQUEST_LISTVIEW
+			WHERE
+			TITLE LIKE '%' || #{keyword} || '%'
+			OR STORE_NAME LIKE '%' || #{keyword} || '%'
+			OR FIELD_NAME LIKE '%' || #{keyword} || '%'
+			ORDER BY CREATED_AT DESC
+		</select> -->
+    <!-- public ArrayList<RequestListDTO> searchPersonRequestList(String keyword);
+    // public ArrayList<TalentListDTO> searchTalentList(String keyword); -->
+    
+	<!-- 회원 정보 -->
+	<select id="userinfo" parameterType="string" resultType="com.test.mybatis.LoginUserDTO">
+		SELECT LOGIN_ID AS id, NAME AS name, GENDER AS gender
+		FROM USER_ACCOUNT
+		WHERE USER_IDENTIFY_CODE = #{identifyCode}
+	</select>
+	
+	<!-- 로그인체크 -->
+	<select id="loginCheck" parameterType="com.test.mybatis.LoginUserDTO" resultType="string">
+		SELECT USER_IDENTIFY_CODE
+		FROM USER_ACCOUNT
+		WHERE LOGIN_ID = #{id}
+		AND PASSWORD = #{password}
+	</select>
+
+</mapper>

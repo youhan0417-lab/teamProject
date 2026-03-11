@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+ "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.test.mybatis.IRequestCompletedDAO">
+
+<insert id="requestCompleted">
+	INSERT INTO STORE_SUGGESTION (STORE_SUG_ID, STORE_REQ_ID, PROFILE_ID, CREATED_AT)
+	VALUES ('SSU' || LPAD(STORE_SUGGESTIONREQ.NEXTVAL, 6, '0'),  #{store_req_id}, #{profile_id},SYSDATE)
+</insert>
+
+<insert id="insertPersonSuggestion">
+	INSERT INTO PERSON_SUGGESTION (PERSON_SUG_ID, PROFILE_ID, PERSON_REQ_ID, CREATED_AT)
+	VALUES ('PS' || LPAD(PERSON_SUGGESTIONREQ.NEXTVAL, 6, '0'), #{profile_id}, #{person_req_id}, SYSDATE)
+</insert>
+
+</mapper>

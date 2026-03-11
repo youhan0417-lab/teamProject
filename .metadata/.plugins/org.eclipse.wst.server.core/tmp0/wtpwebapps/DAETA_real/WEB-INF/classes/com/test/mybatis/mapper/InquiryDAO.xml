@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+ "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.test.mybatis.IInquiryDAO">
+
+	<select id="list" resultType="com.test.mybatis.InquiryDTO">
+		SELECT IQ.INQUIRY_ID AS INQUIRYID, TITLE, CONTENT, IQ.CREATED_AT AS CREATEDAT
+		, NVL2(ANSWER, '답변 완료','답변 대기 중') AS ISANSWERED
+		FROM INQUIRY IQ
+		LEFT JOIN INQUIRY_ANSWER IQA
+		ON IQA.INQUIRY_ID = IQ.INQUIRY_ID
+		WHERE IQ.USER_IDENTIFY_CODE = #{user}
+	</select>
+	<!-- 이거 사람 코드 받아야함 나중에 -->
+	
+	<select id="listDetailed" resultType="com.test.mybatis.InquiryDTO">
+		SELECT IQ.INQUIRY_ID AS INQUIRYID, TITLE, CONTENT, IQ.CREATED_AT AS CREATEDAT
+		, NVL2(ANSWER, '답변 완료','답변 대기 중') AS ISANSWERED
+		FROM INQUIRY IQ
+		LEFT JOIN INQUIRY_ANSWER IQA
+		ON IQA.INQUIRY_ID = IQ.INQUIRY_ID
+		WHERE IQ.INQUIRY_ID = #{inquiryId}
+	</select>
+	
+	<select id="listAnswer" resultType="com.test.mybatis.InquiryAnswerDTO">
+		SELECT INQUIRY_ID AS INQUIRYID, ADMIN_ID AS ADMINID, ANSWER, CREATED_AT AS CREATEDAT
+		FROM INQUIRY_ANSWER
+		WHERE INQUIRY_ID = #{inquiryId}
+	</select>
+	
+	<insert id="addInquiry">
+		INSERT INTO INQUIRY(INQUIRY_ID, USER_IDENTIFY_CODE, TITLE, CONTENT)
+		VALUES(INQUIRYSEQ.NEXTVAL,#{user}, #{title, jdbcType=VARCHAR}, #{content, jdbcType=VARCHAR})
+	</insert>
+	<!-- 시퀀스 들어가면 바꿈 -->
+
+</mapper>
+

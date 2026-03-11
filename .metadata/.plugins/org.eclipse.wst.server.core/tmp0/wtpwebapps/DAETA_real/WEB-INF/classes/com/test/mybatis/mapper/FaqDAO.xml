@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+ "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.test.mybatis.IFaqDAO">
+
+	<select id="list" resultType="com.test.mybatis.FaqDTO">
+		SELECT FAQ_ID AS FAQID, ADMIN_ID AS ADMINID, TITLE, CONTENT, CREATED_AT AS CREATEDAT
+		FROM FAQ
+		ORDER BY FAQ_ID
+	</select>
+	
+	<select id="listDetailed" resultType="com.test.mybatis.FaqDTO">
+		SELECT FAQ_ID AS FAQID, ADMIN_ID AS ADMINID, TITLE, CONTENT, CREATED_AT AS CREATEDAT
+		FROM FAQ
+		WHERE FAQ_ID = #{faqId}
+	</select>
+	
+	<insert id="addFaq">
+		INSERT INTO FAQ(FAQ_ID, ADMIN_ID, TITLE, CONTENT)
+		VALUES('FQ000006', #{adminId}, #{title}, #{content})
+	</insert>
+	<!-- 이거 seq 초기화하면 첫번째꺼 시퀀스로 바꿔줘야함 -->
+
+	<delete id="removeFaq">
+		DELETE
+		FROM FAQ
+		WHERE FAQ_ID = #{faqId}
+	</delete>
+
+
+</mapper>
+

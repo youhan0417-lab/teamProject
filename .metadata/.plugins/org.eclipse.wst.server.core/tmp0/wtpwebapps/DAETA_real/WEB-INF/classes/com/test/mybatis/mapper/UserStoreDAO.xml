@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+ "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.test.mybatis.IUserStoreDAO">
+
+	<select id="StoreTypeList"
+		resultType="com.test.mybatis.StoreTypeDTO">
+		SELECT STORE_TCODE AS store_Tcode, STORE_TNAME AS
+		store_Tname
+		FROM STORE_TYPE
+	</select>
+
+	<select id="fieldList" resultType="com.test.mybatis.FieldDTO">
+		SELECT FIELD_CODE AS
+		field_Code, FIELD_NAME AS field_Name
+		FROM FIELD
+	</select>
+
+	<!-- 매장등록 ① 기본정보 -->
+	<insert id="InsertStoreBasicInfo"
+		parameterType="com.test.mybatis.StoreMgmtDTO">
+
+		<selectKey keyProperty="storeId" resultType="String" order="BEFORE">
+			SELECT 'USI' || LPAD(USER_STORES_BASIC_INFOSEQ.NEXTVAL, 6, '0') FROM DUAL
+		</selectKey>
+		INSERT INTO USER_STORES_BASIC_INFO (STORE_ID,USER_IDENTIFY_CODE,BUSINESS_REGI_NUM,REP_NAME,CREATED_AT)
+		VALUES(#{storeId}, #{user_Code}, #{businessNumber}, #{ownerName},SYSDATE)
+	</insert>
+	
+	<!-- 지역코드 찾기  -->
+	<select id="getRegionCode" resultType="String">
+		SELECT REGION_CODE
+		FROM REGION
+		WHERE PARENT_REGION_CODE = #{parentCode} AND REGION_NAME = #{sigunguName} AND LEVEL = 1;
+	</select>
+	
+	
+	<!-- 매장등록 ② 상세정보 -->
+	<insert id="InsertStoreManagement" parameterType="com.test.mybatis.StoreMgmtDTO">
+		<selectKey keyProperty="storeMgmtId" resultType="String" order="BEFORE">
+			SELECT 'STM' || LPAD(STORE_MANAGEMENTSEQ.NEXTVAL, 6, '0') FROM DUAL
+		</selectKey>
+			INSERT INTO STORE_MANAGEMENT 
+			(STORE_MGMT_ID, STORE_ID, STORE_TCODE,REGION_CODE, STORE_NAME, 
+			 ZIP_CODE, BASIC_ADDRESS, DETAILED_ADDRESS, STORE_PHOTO, STORE_TEL)
+			VALUES
+			(#{storeMgmtId}, #{storeId}, #{storeType},#{regionCode, jdbcType=VARCHAR}, #{storeName}, 
+			 #{zip_code}, #{storeAddress}, #{storeAddressDetail}, #{storePhoto, jdbcType=VARCHAR},#{storeTel})
+	</insert>
+
+	<!-- 매장등록 ③ 매장분야 -->
+	<insert id="InsertStoreField" parameterType="com.test.mybatis.StoreFieldDTO">
+		INSERT INTO STORE_FIELDS (STORE_FIELDS_ID, FIELD_CODE,STORE_MGMT_ID, CREATED_AT)
+		VALUES ('STF' ||LPAD(STORE_FIELDSSEQ.NEXTVAL, 6, '0'),#{fieldCode},#{storeMgmtId},SYSDATE)
+	</insert>
+	
+	<!-- 매장 매칭 확인 카운트 -->
+	<select id="count" resultType="int">
+		SELECT COUNT(*)
+		FROM STORE_MATCHING sm
+		INNER JOIN STORE_APPLYING sa 
+		    ON sm.STORE_PROP_ID = sa.STORE_PROP_ID
+		INNER JOIN STORE_REQUEST sr 
+		    ON sa.STORE_REQ_ID = sr.STORE_REQ_ID
+		WHERE sr.STORE_ID = #{storeID}
+	</select>
+	
+	<!-- 사용자의 매장 리스트 조회 -->
+	<select id="getStoreList" resultType="com.test.mybatis.StoreMgmtDTO" parameterType="String">
+		SELECT b.STORE_ID AS storeId
+        ,b.USER_IDENTIFY_CODE AS user_Code 
+        ,b.BUSINESS_REGI_NUM AS businessNumber
+        ,b.REP_NAME AS ownerName
+        ,m.STORE_MGMT_ID AS storeMgmtId
+        ,m.REGION_CODE AS regionCode
+        ,m.STORE_NAME AS storeNamd
+        ,m.ZIP_CODE AS zip_code 
+        ,m.BASIC_ADDRESS AS storeAddress
+        ,m.DETAILED_ADDRESS AS storeAddressDetail
+        ,m.STORE_PHOTO AS storePhoto
+        ,m.STORE_TEL AS storeTel
+		FROM USER_STORES_BASIC_INFO b JOIN STORE_MANAGEMENT m ON b.STORE_ID = m.STORE_ID
+		WHERE b.USER_IDENTIFY_CODE = #{user_Code}
+		ORDER BY m.CREATED_AT DESC
+	</select>
+
+
+
+</mapper>
+

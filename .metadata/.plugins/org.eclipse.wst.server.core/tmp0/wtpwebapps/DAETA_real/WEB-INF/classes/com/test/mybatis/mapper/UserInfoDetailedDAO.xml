@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+ "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.test.mybatis.IUserInfoDetailedDAO"> <select id="user_Detailed" resultType="com.test.mybatis.UserInfoDetailedDTO">
+		SELECT UA.USER_IDENTIFY_CODE AS user_identify_code,
+			    UA.USER_ID AS user_id,
+			    UA.NAME AS name,
+			    UA.TEL AS tel,
+			    UA.EMAIL AS email,
+			    UI.CREATED_AT AS created_at
+		FROM USER_ACCOUNT UA 
+		JOIN USER_IDENTIFICATION UI 
+		   ON UA.USER_IDENTIFY_CODE = UI.USER_IDENTIFY_CODE
+		WHERE UA.USER_IDENTIFY_CODE = #{user_identify_code}
+	</select>
+
+<select id="store_report_count" resultType="java.lang.Integer">
+	SELECT COUNT(*)
+	FROM USER_IDENTIFICATION UI 
+	JOIN USER_STORES_BASIC_INFO USBI ON UI.USER_IDENTIFY_CODE = USBI.USER_IDENTIFY_CODE
+	JOIN STORE_REQUEST SR ON USBI.STORE_ID = SR.STORE_ID
+	JOIN STORE_ORDER_REC_REPORT SORR ON SR.STORE_REQ_ID = SORR.STORE_REQ_ID
+	WHERE UI.USER_IDENTIFY_CODE = #{user_identify_code}
+</select>
+
+<select id="person_report_count" resultType="java.lang.Integer">
+	SELECT COUNT(*)
+	FROM USER_IDENTIFICATION UI 
+	JOIN PERSON_REQUEST PR ON UI.USER_IDENTIFY_CODE = PR.USER_IDENTIFY_CODE
+	JOIN PERSON_REQ_REC_REPORT PRRR ON PR.PERSON_REQ_ID = PRRR.PERSON_REQ_ID
+	WHERE UI.USER_IDENTIFY_CODE = #{user_identify_code}
+</select>
+
+<select id="profile_report_count" resultType="java.lang.Integer">
+	SELECT COUNT(*)
+	FROM USER_IDENTIFICATION UI 
+	JOIN PROFILE_REPORT PR ON UI.USER_IDENTIFY_CODE = PR.USER_IDENTIFY_CODE
+	JOIN PROFILE_REPORT_PROC PRP ON PR.PROFILE_REPORT_ID = PRP.PROFILE_REPORT_ID
+	WHERE UI.USER_IDENTIFY_CODE = #{user_identify_code}
+</select>
+
+<select id="store_request_count" resultType="java.lang.Integer">
+	SELECT COUNT(*)
+	FROM USER_IDENTIFICATION UI 
+	JOIN USER_STORES_BASIC_INFO USBI ON UI.USER_IDENTIFY_CODE = USBI.USER_IDENTIFY_CODE
+	JOIN STORE_REQUEST SR ON USBI.STORE_ID = SR.STORE_ID
+	WHERE UI.USER_IDENTIFY_CODE = #{user_identify_code}
+</select>
+
+<select id="person_request_count" resultType="java.lang.Integer">
+	SELECT COUNT(*)
+	FROM USER_IDENTIFICATION UI 
+	JOIN PERSON_REQUEST PR ON UI.USER_IDENTIFY_CODE = PR.USER_IDENTIFY_CODE
+	WHERE UI.USER_IDENTIFY_CODE = #{user_identify_code}
+</select>
+
+<select id="store_match_count" resultType="java.lang.Integer">
+	SELECT COUNT(*)
+	FROM USER_IDENTIFICATION UI 
+	JOIN STORE_APPLYING SA ON UI.USER_IDENTIFY_CODE = SA.USER_IDENTIFY_CODE
+	JOIN STORE_MATCHING SM ON SM.STORE_PROP_ID = SA.STORE_PROP_ID
+	WHERE UI.USER_IDENTIFY_CODE = #{user_identify_code}
+</select>
+
+<select id="person_match_count" resultType="java.lang.Integer">
+	SELECT COUNT(*)
+	FROM USER_IDENTIFICATION UI 
+	JOIN PERSON_APPLYING PA ON UI.USER_IDENTIFY_CODE = PA.USER_IDENTIFY_CODE
+	JOIN PERSON_MATCHING PM ON PA.PERSON_PROP_ID = PM.PERSON_PROP_ID
+	WHERE UI.USER_IDENTIFY_CODE = #{user_identify_code}
+</select>
+</mapper>

@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+ "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.test.mybatis.IMyresumeDAO">
+
+	<!-- 이력서 기본정보 -->
+	<select id="BasicInfo" resultType="com.test.mybatis.MyResumeDTO">
+		SELECT
+	    T1.NAME,
+	    T1.TEL,
+	    T1.EMAIL,
+	    TRUNC(MONTHS_BETWEEN(SYSDATE, T1.BIRTHDAY) / 12) AS AGE,
+	    CASE TO_CHAR(T1.GENDER) WHEN '0' THEN '여자' WHEN '1' THEN '남자' END AS GENDER,
+	    T_PROFILE.INTRODUCTION,
+	    T_EDU.EDUCATION_NAME AS EDUCATION,
+	    T_PROFILE.REGION_CODE,
+	    T_REGION_L0.REGION_NAME || ' ' || T_REGION_L1.REGION_NAME AS REGION_NAME
+		FROM USER_ACCOUNT T1
+		LEFT JOIN (
+		    SELECT 
+		        UP_SUB.*,
+		        ROW_NUMBER() OVER (PARTITION BY UP_SUB.USER_IDENTIFY_CODE ORDER BY UP_SUB.CREATED_AT DESC) AS RN
+		    FROM USER_PROFILE UP_SUB
+		) T_PROFILE
+		    ON T1.USER_IDENTIFY_CODE = T_PROFILE.USER_IDENTIFY_CODE 
+		   AND T_PROFILE.RN = 1
+		LEFT JOIN EDUCATION T_EDU 
+		    ON T_PROFILE.EDUCATION_CODE = T_EDU.EDUCATION_CODE
+		LEFT JOIN REGION T_REGION_L1 
+		    ON T_PROFILE.REGION_CODE = T_REGION_L1.REGION_CODE
+		LEFT JOIN REGION T_REGION_L0 
+		    ON T_REGION_L1.PARENT_REGION_CODE = T_REGION_L0.REGION_CODE
+		WHERE T1.USER_IDENTIFY_CODE = #{user_Code}
+	</select>
+	
+	<!-- 학력리스트  -->
+	<select id="EducationList" resultType="com.test.mybatis.EducationDTO">
+		SELECT EDUCATION_CODE AS educationCode, EDUCATION_NAME AS educationName
+		FROM EDUCATION
+	</select>
+	
+	<!-- 은행리스트 -->
+	<select id="bankList" resultType="com.test.mybatis.BankDTO">
+		SELECT BANK_CODE AS bankCode, BANK_NAME AS bankName
+		FROM BANK
+	</select>
+	
+	<!-- 요일리스트 -->
+	<select id="dayList" resultType="com.test.mybatis.DayDTO">
+		SELECT DAY_CODE as dayCode, DAY_NAME as dayName
+		FROM DAYS
+	</select>
+	
+	<!-- 시간대리스트 -->
+	<select id="timesList" resultType="com.test.mybatis.TimesDTO">
+		SELECT TIME_CODE as timeCode ,TIME_NAME as timeName
+		FROM TIMES
+	</select>
+	
+	<!-- 자격증리스트 -->
+	<select id="certList" resultType="com.test.mybatis.CertificatesDTO">
+		SELECT CERTIFICATE_CODE, CERTIFICATE_NAME
+		FROM CERTIFICATES
+	</select>
+	
+	<!-- 분야리스트 -->
+	<select id="fieldList" resultType="com.test.mybatis.FieldDTO">
+		SELECT FIELD_CODE AS field_Code, FIELD_NAME AS field_Name
+		FROM FIELD
+	</select>
+	
+	<!-- 사용자 관심분야 조회 쿼리문  -->
+	<select id="userFieldList" resultType="com.test.mybatis.FieldDTO">
+		SELECT 
+	    T2.FIELD_NAME AS field_Name, T2.FIELD_CODE AS field_Code, T1.USER_IDENTIFY_CODE AS user_Code
+		FROM USER_FIELDS T1
+		JOIN FIELD T2 
+		    ON T1.FIELD_CODE = T2.FIELD_CODE
+		WHERE T1.USER_IDENTIFY_CODE = 
+		(
+		    SELECT USER_IDENTIFY_CODE
+		    FROM USER_PROFILE
+		    WHERE USER_IDENTIFY_CODE = #{user_Code}
+		)
+		ORDER BY T2.FIELD_NAME
+	</select>
+	
+	<!-- 사용자 경력 조회 쿼리무 -->
+	<select id="CareerList" resultType="com.test.mybatis.CareerDTO">
+		SELECT
+	    C.COMPANY_NAME AS company_name, 
+	    C.START_AT AS start_at,     
+	    C.END_AT AS end_at,         
+	    CASE
+	        WHEN TRUNC(MONTHS_BETWEEN(C.END_AT, C.START_AT) / 12) > 0 
+	         AND TRUNC(MOD(MONTHS_BETWEEN(C.END_AT, C.START_AT), 12)) = 0 THEN
+	            TRUNC(MONTHS_BETWEEN(C.END_AT, C.START_AT) / 12) || '년'
+	        WHEN TRUNC(MONTHS_BETWEEN(C.END_AT, C.START_AT) / 12) > 0 THEN
+	            TRUNC(MONTHS_BETWEEN(C.END_AT, C.START_AT) / 12) || '년 ' ||
+	            TRUNC(MOD(MONTHS_BETWEEN(C.END_AT, C.START_AT), 12)) || '개월'
+	        ELSE
+	            TRUNC(MOD(MONTHS_BETWEEN(C.END_AT, C.START_AT), 12)) || '개월'
+	    END AS career_period
+		FROM CAREER C
+		WHERE 
+		    C.USER_IDENTIFY_CODE = #{user_Code}
+		ORDER BY C.START_AT
+	</select>	
+	
+	<!-- 지역추가폼 레벨0 리스트 -->
+    <select id="regionLevel0" resultType="com.test.mybatis.RegionDTO">
+        SELECT 
+            REGION_CODE AS region_Code,
+            REGION_NAME AS region_Name,
+            PARENT_REGION_CODE AS parent_region_Code,
+            REGION_LEVEL AS region_Level
+        FROM REGION
+        WHERE REGION_LEVEL = 0
+        ORDER BY REGION_NAME
+    </select>
+    
+	<!-- 지역추가폼 레벨1 리스트 -->
+    <select id="regionLevel1" parameterType="String" resultType="com.test.mybatis.RegionDTO">
+	    SELECT 
+	        REGION_CODE AS region_Code,
+	        REGION_NAME AS region_Name,
+	        PARENT_REGION_CODE AS parent_region_Code,
+	        REGION_LEVEL AS region_Level
+	    FROM REGION
+	    WHERE PARENT_REGION_CODE = #{parent_region_Code}  
+	    ORDER BY REGION_NAME
+	</select>
+	
+	<!-- 사용자 보유 자격증 조회 -->
+	<select id="CertificationList" resultType="com.test.mybatis.CertificationDTO">
+		SELECT 
+		    T2.CERTIFICATE_NAME AS cert_Name
+		    , TO_CHAR(T1.ACQUIRED_AT, 'YYYY') AS acqu_Year
+		    ,T2.CERTIFICATE_CODE AS cert_Code
+		FROM USER_CERTIFICATES T1
+		JOIN CERTIFICATES T2 
+		    ON T1.CERTIFICATE_CODE = T2.CERTIFICATE_CODE
+		WHERE T1.USER_IDENTIFY_CODE = 
+		(
+			    SELECT USER_IDENTIFY_CODE
+			    FROM USER_PROFILE
+			    WHERE USER_IDENTIFY_CODE = #{user_Code}
+			    AND CREATED_AT = 
+		    (
+		        SELECT MAX(CREATED_AT)
+		        FROM USER_PROFILE
+		        WHERE USER_IDENTIFY_CODE = #{user_Code}
+		    )
+		)
+		ORDER BY T1.ACQUIRED_AT DESC
+	</select>
+	
+	<!-- 최종으로 변경사항저장 누를때의 insert 쿼리문 -->
+	
+</mapper>
+

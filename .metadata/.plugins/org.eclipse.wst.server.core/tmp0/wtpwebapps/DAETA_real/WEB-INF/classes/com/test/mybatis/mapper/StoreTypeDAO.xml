@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+ "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.test.mybatis.IStoreTypeDAO">
+	
+	<select id="StoreTypeList" resultType="com.test.mybatis.StoreTypeDTO">
+		SELECT STORE_TCODE AS store_Tcode, STORE_TNAME AS store_Tname
+		FROM STORE_TYPE
+	</select>
+	
+	<select id="fieldList" resultType="com.test.mybatis.FieldDTO">
+		SELECT FIELD_CODE AS field_Code, FIELD_NAME AS field_Name
+		FROM FIELD
+	</select>
+</mapper>
+

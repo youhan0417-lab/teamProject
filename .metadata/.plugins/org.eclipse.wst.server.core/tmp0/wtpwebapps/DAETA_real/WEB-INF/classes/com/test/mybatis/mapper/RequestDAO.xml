@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+ "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.test.mybatis.IRequestDAO">
+
+<select id="StoreInfo" resultType="com.test.mybatis.RequestDTO">
+SELECT
+    SM.STORE_ID,
+    SM.STORE_NAME,
+    SM.STORE_PHOTO,
+    SM.BASIC_ADDRESS,
+    T1.STORE_REQ_ID,
+    SR.TITLE  
+FROM
+    USER_STORES_BASIC_INFO USBI
+JOIN
+    STORE_MANAGEMENT SM ON USBI.STORE_ID = SM.STORE_ID
+JOIN (
+    SELECT
+        SR.STORE_ID,
+        MAX(SR.STORE_REQ_ID) AS STORE_REQ_ID
+    FROM
+        STORE_REQUEST SR
+    GROUP BY
+        SR.STORE_ID
+) T1 ON T1.STORE_ID = USBI.STORE_ID
+JOIN
+    STORE_REQUEST SR ON T1.STORE_ID = SR.STORE_ID AND T1.STORE_REQ_ID = SR.STORE_REQ_ID 
+WHERE
+    USBI.USER_IDENTIFY_CODE =  #{user_identify_code}
+</select>
+
+
+<select id="StoreCount" resultType="int">
+SELECT COUNT(*) AS count
+FROM USER_STORES_BASIC_INFO USBI JOIN STORE_MANAGEMENT SM
+ON USBI.STORE_ID = SM.STORE_ID
+WHERE USBI.USER_IDENTIFY_CODE = #{param1}
+</select>
+
+<select id="PersonInfo" resultType="com.test.mybatis.RequestDTO">
+SELECT UP.PROFILE_IMAGE, PR.PERSON_REQ_ID, PR.TITLE, PR.CONTENT
+FROM PERSON_REQUEST PR
+JOIN USER_PROFILE UP ON PR.USER_IDENTIFY_CODE = UP.USER_IDENTIFY_CODE
+WHERE PR.USER_IDENTIFY_CODE = #{user_identify_code}
+</select>
+
+
+
+</mapper>
+

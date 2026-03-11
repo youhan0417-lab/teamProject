@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+ "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.test.mybatis.ITalentListDAO">
+
+<select id="talentlist" resultType="com.test.mybatis.TalentListDTO">
+SELECT
+    T1.USER_IDENTIFY_CODE AS user_identify_code,
+    T1.PROFILE_ID AS profile_id,
+    T1.PROFILE_IMAGE AS profile_image,
+    T1.name,
+    T1.REGION_NAME,
+    T1.CREATED_AT,
+    T1.AGE,
+    T1.GENDER,
+    SUM(CASE WHEN SA.ATT_TCODE = 'AT001' THEN 1 ELSE 0 END) AS attend_count,
+    SUM(CASE WHEN SA.ATT_TCODE = 'AT003' THEN 1 ELSE 0 END) AS absence_count
+FROM
+    (
+        SELECT
+            UP.USER_IDENTIFY_CODE,
+            UP.PROFILE_ID,
+            UP.PROFILE_IMAGE,
+            UA.NAME,
+            R.REGION_NAME AS region_name,
+            UP.created_at,
+            TRUNC(MONTHS_BETWEEN(SYSDATE, UA.BIRTHDAY) / 12) AS AGE,
+            CASE
+                WHEN UA.GENDER='0' THEN '남자'
+                WHEN UA.GENDER='1' THEN '여자'
+                ELSE '미상'
+            END AS gender
+        FROM
+            USER_PROFILE UP
+        JOIN
+            USER_ACCOUNT UA ON UP.USER_IDENTIFY_CODE = UA.USER_IDENTIFY_CODE
+        JOIN
+            REGION R ON UP.REGION_CODE = R.REGION_CODE
+        WHERE
+            UP.IS_OPENED = 1
+    ) T1
+LEFT JOIN
+    (
+        SELECT
+            SA.USER_IDENTIFY_CODE,
+            SMR.ATT_TCODE
+        FROM
+            STORE_APPLYING SA
+        JOIN
+            STORE_MATCHING SM ON SA.STORE_PROP_ID = SM.STORE_PROP_ID
+        JOIN
+            STORE_MATCHING_REVIEW SMR ON SM.STORE_MATCHING_ID = SMR.STORE_MATCHING_ID
+    ) SA ON T1.USER_IDENTIFY_CODE = SA.USER_IDENTIFY_CODE
+GROUP BY
+    T1.USER_IDENTIFY_CODE,
+    T1.PROFILE_ID,
+    T1.PROFILE_IMAGE,
+    T1.NAME,
+    T1.REGION_NAME,
+    T1.CREATED_AT,
+    T1.AGE,
+    T1.GENDER
+ORDER BY
+    T1.CREATED_AT DESC
+</select>
+
+<select id="list_field" resultType="com.test.mybatis.TalentListDTO">
+SELECT T1.USER_IDENTIFY_CODE as user_identify_code, T2.FIELD_NAME as field_name
+FROM USER_FIELDS T1
+JOIN FIELD T2
+ON T1.FIELD_CODE = T2.FIELD_CODE
+</select>
+
+<select id="list_days" resultType="com.test.mybatis.TalentListDTO">
+SELECT DAY_CODE, DAY_NAME as day_name
+FROM DAYS
+</select>
+
+<select id="list_region" resultType="com.test.mybatis.TalentListDTO">
+SELECT REGION_CODE, REGION_NAME as region_name
+FROM REGION
+WHERE REGION_LEVEL='1'
+</select>
+
+</mapper>

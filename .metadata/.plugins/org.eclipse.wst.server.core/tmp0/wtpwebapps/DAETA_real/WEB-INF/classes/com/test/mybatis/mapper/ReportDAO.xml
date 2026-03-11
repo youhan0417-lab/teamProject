@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+ "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.test.mybatis.IReportDAO">
+
+	<select id="reportType" resultType="com.test.mybatis.ReportTypeDTO">
+		SELECT REPORT_CODE AS REPORTCODE, REPORT_NAME AS REPORTNAME
+		FROM REPORT_TYPE
+	</select>
+	
+	<insert id="reportWriteProfile">
+		INSERT INTO PROFILE_REPORT(PROFILE_REPORT_ID, REPORT_CODE, PROFILE_ID, USER_IDENTIFY_CODE , REPORT_CONTENT, REPORTED_AT)
+		VALUES(PROFILE_REPORTSEQ.NEXTVAL, #{reportCode}, #{reportId}, #{reporter}, #{content}, SYSDATE)
+	</insert>
+
+	<insert id="reportWriteStore">
+		INSERT INTO STORE_ORDER_REC_REPORT(STORE_REPORT_ID, REPORT_CODE, STORE_REQ_ID, USER_IDENTIFY_CODE, REPORT_CONTENT, REPORTED_AT)
+		VALUES('SRR000005', #{reportCode}, #{reportId}, #{reporter}, #{content}, SYSDATE)
+	</insert>
+	<!-- 이거 없는디? -->
+
+	<insert id="reportWritePerson">
+		INSERT INTO PERSON_REQ_REC_REPORT(PERSON_REPORT_ID, REPORT_CODE, PERSON_REQ_ID, USER_IDENTIFY_CODE, REPORT_CONTENT, REPORTED_AT)
+		VALUES(PERSON_REPORT_PROCSEQ.NEXTVAL, #{reportCode}, #{reportId}, #{reporter}, #{content}, SYSDATE)
+	</insert>
+	
+	<select id="noProcessedReportList" resultType="com.test.mybatis.ReportDTO">
+		SELECT ARL.REPORT_ID AS REPORTID, REPORT_CODE AS REPORTCODE
+		, ARL.REPORT_SUBJECT AS REPORTSUBJECT, USER_IDENTIFY_CODE AS USERIDENTIFYCODE
+		, REPORTED_AT AS REPORTAT
+		FROM ALL_REPORT_LIST ARL
+		LEFT JOIN ALL_PROCESSED_REPORT_LIST APRL
+		ON ARL.REPORT_ID = APRL.REPORT_ID
+		WHERE APRL.PROCESS_RESULT_CODE IS NULL
+	</select>
+	
+
+</mapper>
+

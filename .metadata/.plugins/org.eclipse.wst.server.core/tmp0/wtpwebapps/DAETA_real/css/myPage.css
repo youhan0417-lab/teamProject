@@ -1,0 +1,413 @@
+@charset "UTF-8";
+/* ==================================================================
+   1. 사이드바
+   ================================================================== */
+.mypage-sidebar {
+	width: 200px;
+	background-color: #fff;
+	border: 1px solid #eee;
+	border-radius: 12px;
+	padding: 30px 20px 20px 20px;
+	box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+	position: sticky;
+	top: 200px;
+	align-self: flex-start;
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
+
+.mypage-sidebar h3 {
+	color: var(--accent);
+	font-size: 17px;
+	margin: 0 0 15px 0;
+	border-bottom: 2px solid #eee;
+	padding-bottom: 8px;
+}
+
+.mypage-sidebar ul {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+}
+
+.mypage-sidebar li {
+	margin: 10px 0;
+}
+
+.mypage-sidebar a {
+	text-decoration: none;
+	color: var(--text);
+	display: block;
+	padding: 8px 12px;
+	border-radius: 6px;
+	transition: 0.15s;
+	font-weight: 400;
+	font-size: 14px;
+}
+
+.mypage-sidebar a:hover,
+.mypage-sidebar a.active {
+	color: var(--accent);
+	font-weight: 600;
+}
+
+.sidebar-bottom {
+	display: flex;
+	justify-content: center;
+	gap: 15px;
+	font-size: 13px;
+	padding-top: 15px;
+	margin-top: auto;
+	border-top: 1px solid #eee;
+}
+
+.sidebar-bottom a {
+	text-decoration: none;
+	color: #555;
+	transition: 0.2s;
+	padding: 4px 0;
+}
+
+.sidebar-bottom a:hover {
+	color: var(--accent);
+	font-weight: 600;
+}
+
+/* ==================================================================
+   2. 프로필 카드 (조회 페이지용)
+   ================================================================== */
+.profile-card {
+    width: 100%;
+    max-width: 900px;
+    min-height: auto;
+    background-color: #fff; 
+    border-radius: 12px;
+    padding: 50px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.1);
+    border: 1px solid #eee;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 40px;
+    text-align: left;
+}
+
+.profile-card .profile-image-wrapper {
+    flex-shrink: 0;  /* 이미지 크기 유지 */
+}
+
+.profile-info {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;  /* 15px → 12px */
+    align-items: flex-start;
+}
+
+.profile-card p {
+    margin: 0;
+    line-height: 1.4;  /* 1.6 → 1.4 */
+    font-size: 16px;  /* 17px → 16px */
+}
+
+.profile-card strong {
+	color: var(--accent);
+	font-weight: 600;
+	margin-right: 8px;
+}
+
+.profile-photo-row {
+    display: flex;
+    flex-direction: row;  
+    align-items: center;
+    gap: 20px;
+}
+
+/* 기본 프로필 이미지 원형 */
+.profile-image-wrapper {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background-color: #f5f5f5;
+    border: 2px solid #ddd;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.profile-image-wrapper i {
+    font-size: 60px;
+    color: #999;
+}
+
+/* ==================================================================
+   3. 프로필 수정 컨테이너
+   ================================================================== */
+.profile-edit-container {
+	background: #fff;
+	padding: 40px 50px;
+	border-radius: 8px;
+	border: 1px solid #eee;
+	width: 100%;
+	max-width: 1000px;
+	margin: 0 auto;
+}
+
+.profile-edit-container h3 {
+	font-size: 22px;
+	font-weight: 700;
+	margin-bottom: 35px;
+	color: #333;
+}
+
+.profile-edit-container h4 {
+	font-size: 17px;
+	font-weight: 700;
+	color: var(--accent);
+	margin-top: 45px;
+	margin-bottom: 25px;
+	padding-bottom: 8px;
+	border-bottom: 2px solid #eee;
+}
+
+/* ==================================================================
+   4. 폼 레이아웃 (가로형 - 라벨 왼쪽)
+   daeta.css와는 다른 특수 레이아웃
+   ================================================================== */
+.form-row {
+	display: flex;
+	align-items: flex-start;
+	margin-bottom: 24px;
+	min-height: 42px;
+}
+
+.form-row label {
+	width: 120px;
+	font-size: 15px;
+	font-weight: 600;
+	color: #333;
+	flex-shrink: 0;
+	padding-top: 10px;
+}
+
+.form-row .form-controls {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	flex-wrap: wrap;
+}
+
+.form-controls input[type="text"],
+.form-controls input[type="password"],
+.form-controls select {
+	width: 280px;
+	/* height는 daeta.css에서 자동 적용됨 (42px) */
+}
+
+.form-controls input[type="text"].full-width {
+	width: 100%;
+}
+
+.profile-edit-container .profile-photo {
+	width: 80px;
+	height: 80px;
+	background: #f0f0f0;
+	border: 1px solid #ddd;
+}
+
+/* ==================================================================
+   5. 마이페이지 전용 체크박스 버튼 스타일 (daeta.css 오버라이드)
+   ================================================================== */
+
+/* 요일/시간 선택 버튼 - 마이페이지에서만 적용 */
+.profile-edit-container .checkbox-btn label {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 40px;
+	padding: 0;
+	border: 2px solid #ddd;
+	border-radius: 20px;
+	background-color: #fff;
+	color: #666;
+	font-size: 14px;
+	font-weight: 500;
+	cursor: pointer;
+	transition: all 0.2s;
+	user-select: none;
+	white-space: nowrap;
+	line-height: 1;
+}
+
+/* 시간 선택 버튼만 넓게 */
+.profile-edit-container .checkbox-btn label[for^="time"] {
+	width: 56px;
+}
+
+.profile-edit-container .checkbox-btn input[type="checkbox"]:checked + label {
+	background-color: var(--accent);
+	border-color: var(--accent);
+	color: #fff;
+	font-weight: 600;
+}
+
+.profile-edit-container .checkbox-btn label:hover {
+	border-color: var(--accent);
+}
+
+/* ==================================================================
+   6. 파일 업로드 버튼 스타일 수정 (마이페이지 전용)
+   ================================================================== */
+
+.profile-edit-container .file-upload-group label.btn-purple {
+	background: #4B0082;
+	color: #ffffff;
+	border: none;
+	height: 42px;
+	padding: 0 20px;
+	border-radius: 4px;
+	font-weight: 700;
+	cursor: pointer;
+	font-size: 14px;
+	transition: background 0.2s;
+	flex-shrink: 0;
+	font-family: 'Noto Sans KR', sans-serif;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	white-space: nowrap;
+	min-width: 120px;
+}
+
+.profile-edit-container .file-upload-group label.btn-purple:hover {
+	background: #341973;
+}
+
+/* ==================================================================
+   7. 이력서 관리
+   ================================================================== */
+.resume-container {
+	width: 100%;
+	max-width: 1000px;
+	background: #fff;
+	padding: 50px 60px;
+	border-radius: 12px;
+	box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+	border: 1px solid #eee;
+}
+
+.resume-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 25px;
+}
+
+.resume-header h2 {
+	font-size: 22px;
+	font-weight: 700;
+	color: var(--accent);
+	margin: 0;
+}
+
+/* 테이블은 각 페이지마다 다를 수 있으니 개별 정의 */
+.resume-list table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 15px;
+}
+
+.resume-list th,
+.resume-list td {
+	text-align: center;
+	padding: 14px 10px;
+	border-bottom: 1px solid #eee;
+}
+
+.resume-list th {
+	background-color: rgba(75, 0, 130, 0.05);
+	color: var(--accent);
+	font-weight: 700;
+}
+
+.resume-list tr:hover td {
+	background-color: rgba(75, 0, 130, 0.02);
+}
+
+.resume-list td.empty {
+	text-align: center;
+	color: #777;
+	font-style: italic;
+	padding: 40px 0;
+}
+
+/* ==================================================================
+   8. 매장 관리
+   ================================================================== */
+.mypage-main-column {
+	display: flex;
+	flex-direction: column;
+	gap: 30px;
+	width: 100%;
+	max-width: 1000px;
+}
+
+.store-list {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.store-list-item {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+	gap: 15px;
+	padding: 20px;
+	border: 1px solid #eee;
+	border-radius: 8px;
+	background: #fff;
+}
+
+.store-info h4 {
+	font-size: 18px;
+	font-weight: 700;
+	color: var(--accent);
+	margin: 0 0 5px 0;
+	padding: 0;
+	border: 0;
+}
+
+.store-info p {
+	font-size: 14px;
+	color: #555;
+	margin: 0;
+}
+
+.store-actions {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 8px;
+	flex-shrink: 0;
+}
+
+.store-actions-buttons {
+	display: flex;
+	gap: 10px;
+}
+
+.store-note {
+	font-size: 13px;
+	color: #d9534f;
+	font-weight: 600;
+	margin: 0;
+	white-space: nowrap;
+}

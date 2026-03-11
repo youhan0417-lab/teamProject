@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+ "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.test.mybatis.IMyProfileDAO">
+	<select id="getMyProfile" resultType="com.test.mybatis.MyProfileDTO">
+			SELECT T2.PROFILE_IMAGE AS PROFILEIMG, T1.NAME AS USERNAME, 
+		    CASE TO_CHAR(T1.GENDER) 
+                 WHEN '0' THEN '여자'
+                 WHEN '1' THEN '남자'
+            END AS GENDER,
+            TRUNC(MONTHS_BETWEEN(SYSDATE, TO_DATE(T1.BIRTHDAY, 'RR/MM/DD')) / 12) AS USERAGE,
+		    NULL AS NOSHOWCOUNT 
+			FROM USER_ACCOUNT T1
+			JOIN USER_PROFILE T2 ON T1.USER_IDENTIFY_CODE = T2.USER_IDENTIFY_CODE
+			WHERE T1.USER_IDENTIFY_CODE = #{identifyCode}
+			
+	</select>
+	
+	<select id="getUpdateProfile" resultType="com.test.mybatis.MyProfileDTO">
+		SELECT 
+    	T1.LOGIN_ID AS LOGINID,       
+   	 	T1.TEL AS USERTEL,            
+    	T1.EMAIL AS USEREMAIL,          
+    	T2.PROFILE_IMAGE AS PROFILEIMG
+		FROM USER_ACCOUNT T1
+		JOIN USER_PROFILE T2 
+    	ON T1.USER_IDENTIFY_CODE = T2.USER_IDENTIFY_CODE
+		WHERE T2.PROFILE_ID = 
+  		(
+        	SELECT MAX(PROFILE_ID)
+        	FROM USER_PROFILE
+        	WHERE USER_IDENTIFY_CODE = #{identifyCode}
+    	)
+	</select>
+	
+	<update id="updateProfile">
+		UPDATE USER_ACCOUNT
+		SET TEL = #{userTel}, EMAIL = #{userEmail}
+		WHERE USER_IDENTIFY_CODE = #{identifyCode}
+	</update>
+	
+	
+</mapper>
+

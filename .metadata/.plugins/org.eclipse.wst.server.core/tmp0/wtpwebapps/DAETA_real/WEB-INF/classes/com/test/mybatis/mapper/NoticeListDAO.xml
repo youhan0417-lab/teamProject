@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+ "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.test.mybatis.INoticeListDAO">
+	
+	<select id="list" resultType="com.test.mybatis.NoticeListDTO">
+		SELECT NOTICE_ID AS NOTICEID, ADMIN_ID AS ADMINID, TITLE, CONTENT, IMAGE, CREATED_AT AS CREATEDAT
+		FROM NOTICE
+		ORDER BY NOTICE_ID DESC
+	</select>
+
+	<select id="listDetailed" resultType="com.test.mybatis.NoticeListDTO">
+		SELECT NOTICE_ID AS NOTICEID, ADMIN_ID AS ADMINID, TITLE, CONTENT, IMAGE, CREATED_AT AS CREATEDAT
+		FROM NOTICE
+		WHERE NOTICE_ID = #{noticeId}
+	</select>
+
+	<update id="addFixedNotice" statementType="CALLABLE">
+    	{ call ADD_FIXED_NOTICE( #{noticeId, jdbcType=VARCHAR} ) }
+	</update>
+	
+	<select id="fixedList" resultType="com.test.mybatis.NoticeListDTO">
+		SELECT N.NOTICE_ID AS NOTICEID, ADMIN_ID AS ADMINID, TITLE, CONTENT, IMAGE, CREATED_AT AS CREATEDAT
+		FROM NOTICE N
+		JOIN FIXED_NOTICE F
+		ON N.NOTICE_ID = F.NOTICE_ID
+	</select>
+	
+	<delete id="deleteFixedNotice" >
+		DELETE
+		FROM FIXED_NOTICE
+		WHERE NOTICE_ID= #{noticeId}
+	</delete>
+	
+	<delete id="noticeDelete">
+		DELETE
+		FROM NOTICE
+		WHERE NOTICE_ID = #{noticeId}
+	</delete>
+	
+	<insert id="noticeWrite" parameterType="com.test.mybatis.NoticeListDTO">
+		INSERT INTO NOTICE (NOTICE_ID, ADMIN_ID, TITLE, CONTENT, IMAGE)
+		VALUES ('NO' || LPAD(NOTICESEQ.NEXTVAL, 6, '0'),#{adminId},#{title}
+		,#{content}, #{image, jdbcType=VARCHAR})
+	</insert>
+
+</mapper>
+
